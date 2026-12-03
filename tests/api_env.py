@@ -150,14 +150,14 @@ def seed(tmp_path: Path, clock: Clock | None = None) -> Seeded:
 async def api_client(
     path: Path,
     *,
-    retention_days: int = 30,
+    max_runs: int = 100,
     clock: Callable[[], datetime] | None = None,
     app_version: str = "dev",
 ) -> AsyncIterator[httpx.AsyncClient]:
     api = (
-        create_api(path, retention_days=retention_days, app_version=app_version)
+        create_api(path, max_runs=max_runs, app_version=app_version)
         if clock is None
-        else create_api(path, retention_days=retention_days, app_version=app_version, clock=clock)
+        else create_api(path, max_runs=max_runs, app_version=app_version, clock=clock)
     )
     transport = httpx.ASGITransport(app=api)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:

@@ -150,7 +150,7 @@ def test_the_trace_database_lives_in_the_persistent_data_volume() -> None:
 
 def test_the_server_env_example_documents_the_trace_settings_that_matter() -> None:
     text = (ROOT / "deploy" / "farejador.env.example").read_text(encoding="utf-8")
-    for name in ("FAREJADOR_TRACE_ENABLED", "FAREJADOR_TRACE_RETENTION_DAYS"):
+    for name in ("FAREJADOR_TRACE_ENABLED", "FAREJADOR_TRACE_MAX_RUNS"):
         assert re.search(rf"^# {name}=", text, re.M), name
     for line in text.splitlines():
         if line.startswith("# FAREJADOR_TRACE"):

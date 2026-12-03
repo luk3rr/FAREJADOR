@@ -91,7 +91,7 @@ class Runtime:
             )
         if self.trace_store is not None:
             sources_extra = asyncio.create_task(
-                retention_loop(self.trace_store, self.settings.trace_retention_days),
+                retention_loop(self.trace_store, self.settings.trace_max_runs),
                 name="trace-retention",
             )
         else:
@@ -226,7 +226,7 @@ async def build_runtime(
             "/api",
             create_api(
                 settings.trace_path,
-                retention_days=settings.trace_retention_days,
+                max_runs=settings.trace_max_runs,
                 app_version=app_version(),
             ),
         )

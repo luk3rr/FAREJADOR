@@ -354,35 +354,33 @@ async def test_an_unusable_trace_file_never_stops_the_service(
         runtime.store.close()
 
 
-async def test_running_the_service_purges_old_traces_in_the_background(
+async def test_running_the_service_purges_excess_traces_in_the_background(
     farejador_env: Path,
     monkeypatch: pytest.MonkeyPatch,
     respx_mock: respx.MockRouter,
     tmp_path: Path,
 ) -> None:
-    from datetime import UTC, datetime, timedelta
-
-    from tests.trace.helpers import begin
+    from tests.trace.helpers import begin, finish
 
     from farejador.trace.store import TraceStore
 
     _app_route(respx_mock)
     respx_mock.get(f"{API}/app/installations").mock(return_value=httpx.Response(200, json=[]))
-    old_clock = datetime.now(UTC) - timedelta(days=40)
-    trace_store = TraceStore(tmp_path / "t.db", clock=lambda: old_clock).open()
-    begin(trace_store)
-    trace_store._clock = lambda: datetime.now(UTC)
+    trace_store = TraceStore(tmp_path / "t.db").open()
+    for key in ("old", "new"):
+        finish(trace_store, begin(trace_store, key=key))
+    monkeypatch.setenv("FAREJADOR_TRACE_MAX_RUNS", "1")
     runtime = _bare_runtime(_settings(monkeypatch, "polling"), tmp_path, trace_store=trace_store)
     stop = asyncio.Event()
     task = asyncio.create_task(runtime.run(stop))
     for _ in range(100):
         await asyncio.sleep(0.02)
-        if trace_store.count_runs() == 0:
+        if trace_store.count_runs() == 1:
             break
     stop.set()
     await asyncio.wait_for(task, timeout=5)
     try:
-        assert trace_store.count_runs() == 0
+        assert trace_store.count_runs() == 1
     finally:
         trace_store.close()
         runtime.store.close()

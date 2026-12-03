@@ -109,7 +109,7 @@ def test_trace_settings_have_safe_defaults(env: pytest.MonkeyPatch) -> None:
     settings = Settings.load()
     assert settings.trace_enabled is True
     assert settings.trace_path == Path("/data/trace.db")
-    assert settings.trace_retention_days == 30
+    assert settings.trace_max_runs == 100
     assert settings.trace_max_item_chars == 20_000
     assert settings.trace_max_run_bytes == 2 * 1024 * 1024
 
@@ -117,9 +117,9 @@ def test_trace_settings_have_safe_defaults(env: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     ("name", "value"),
     [
-        ("TRACE_RETENTION_DAYS", "0"),
-        ("TRACE_RETENTION_DAYS", "366"),
-        ("TRACE_RETENTION_DAYS", "abc"),
+        ("TRACE_MAX_RUNS", "0"),
+        ("TRACE_MAX_RUNS", "10001"),
+        ("TRACE_MAX_RUNS", "abc"),
         ("TRACE_MAX_ITEM_CHARS", "10"),
         ("TRACE_MAX_RUN_BYTES", "100"),
         ("TRACE_ENABLED", "maybe"),
@@ -136,10 +136,10 @@ def test_invalid_trace_settings_are_rejected_naming_the_variable(
 
 def test_trace_settings_can_be_changed(env: pytest.MonkeyPatch) -> None:
     env.setenv("FAREJADOR_TRACE_ENABLED", "false")
-    env.setenv("FAREJADOR_TRACE_RETENTION_DAYS", "90")
+    env.setenv("FAREJADOR_TRACE_MAX_RUNS", "90")
     env.setenv("FAREJADOR_TRACE_PATH", "/tmp/x.db")
     settings = Settings.load()
-    assert (settings.trace_enabled, settings.trace_retention_days) == (False, 90)
+    assert (settings.trace_enabled, settings.trace_max_runs) == (False, 90)
     assert settings.trace_path == Path("/tmp/x.db")
 
 

@@ -61,7 +61,7 @@ def test_the_models_have_exactly_the_contract_fields() -> None:
     assert set(StatusOut.model_fields) == {
         "status",
         "trace_available",
-        "retention_days",
+        "max_runs",
         "reviews",
         "app_version",
         "started_at",

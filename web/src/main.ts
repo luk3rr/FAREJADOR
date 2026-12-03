@@ -9,7 +9,7 @@ import { createClient } from "./api/client.js";
 import type { ApiError } from "./api/client.js";
 import { view } from "./app.js";
 import type { AppState, Loadable } from "./app.js";
-import { DEFAULT_PERIOD, defaultPeriod } from "./screens/overview.js";
+import { DEFAULT_PERIOD } from "./screens/overview.js";
 import type { OverviewState } from "./screens/overview.js";
 import { mount } from "./dom/render.js";
 import type { Container, DomElementLike, DomFactory } from "./dom/render.js";
@@ -256,9 +256,4 @@ document.addEventListener("keydown", (event) => {
 });
 
 paint();
-void loadStatus().then(() => {
-  if (status.kind === "ok") {
-    overview = { ...overview, period: defaultPeriod(status.data.retention_days) };
-  }
-  enter();
-});
+void loadStatus().then(enter);

@@ -26,24 +26,11 @@ export interface OverviewState {
 export const DEFAULT_PERIOD = 30;
 const PERIODS: readonly number[] = [7, 14, 30, 90, 365];
 
-/** 7, 14 and 30 days, plus longer ones only when the retention keeps that much (A-5). */
-export function periodOptions(retentionDays: number | null): number[] {
-  if (retentionDays === null) return [7, 14, 30];
-  const options = PERIODS.filter((days) => days <= retentionDays);
-  return options.length > 0 ? options : [Math.max(1, retentionDays)];
-}
-
-/** The period to start with: 30 days, or the longest one the retention allows. */
-export function defaultPeriod(retentionDays: number | null): number {
-  const options = periodOptions(retentionDays);
-  return options.includes(DEFAULT_PERIOD) ? DEFAULT_PERIOD : (options[options.length - 1] ?? DEFAULT_PERIOD);
-}
-
-function periodPicker(period: number, options: readonly number[]): VElement {
+function periodPicker(period: number): VElement {
   return h(
     "div",
     { class: "seg", role: "group", "aria-label": "Período" },
-    options.map((days) =>
+    PERIODS.map((days) =>
       h(
         "button",
         { class: days === period ? "chip on" : "chip", type: "button", "data-action": "set-period", "data-value": String(days), "aria-pressed": days === period },
@@ -131,8 +118,7 @@ function dataView(data: StatsOut): VElement[] {
   ].filter((node): node is VElement => node !== null);
 }
 
-export function overviewView(state: OverviewState, retentionDays: number | null): VElement {
-  const options = periodOptions(retentionDays);
+export function overviewView(state: OverviewState): VElement {
   const body: VElement[] =
     state.stats.kind === "loading"
       ? [loadingBlock("Calculando os números…")]
@@ -153,7 +139,7 @@ export function overviewView(state: OverviewState, retentionDays: number | null)
     h(
       "div",
       { class: "cap" },
-      periodPicker(state.period, options),
+      periodPicker(state.period),
       h("span", { class: "hint" }, "Agregados do servidor, com cache de 60 s · ", h("button", { class: "btn sm ghost", type: "button", "data-action": "refresh" }, "Atualizar")),
     ),
     body,

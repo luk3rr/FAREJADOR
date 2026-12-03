@@ -13,7 +13,9 @@ gravado, mas não há servidor HTTP, então não há API.
   possível confirmar, não aparece em nenhuma lista, filtro ou contagem. Consultar o `id` dela
   responde `404`, exatamente igual a um `id` que não existe.
 - **Somente leitura.** Qualquer método que não seja `GET` ou `HEAD` responde `405`.
-- **Retenção.** Os traces são apagados depois de `FAREJADOR_TRACE_RETENTION_DAYS` dias (padrão 30).
+- **Retenção.** O trace guarda as `FAREJADOR_TRACE_MAX_RUNS` revisões mais recentes (padrão 100),
+  contando as de repositórios privados. As mais antigas são apagadas na inicialização e a cada hora,
+  então o limite pode ser ultrapassado por pouco tempo.
 - **Tudo é JSON** (`application/json; charset=utf-8`), com `X-Content-Type-Options: nosniff` e sem
   CORS. O texto dos campos vem do modelo e de pull requests de terceiros: **trate-o como
   não confiável** e escape-o antes de mostrá-lo em uma página.
@@ -160,7 +162,7 @@ Os números que o painel mostra na visão geral, calculados no servidor sobre as
 ### `GET /api/status`
 
 ```json
-{"status": "ok", "trace_available": true, "retention_days": 30, "reviews": 128,
+{"status": "ok", "trace_available": true, "max_runs": 100, "reviews": 128,
  "app_version": "0.3.1", "started_at": "2026-11-21T00:45:12Z"}
 ```
 

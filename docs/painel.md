@@ -9,7 +9,7 @@ mesmos que a [API de leitura](api.md) devolve. Existe quando o serviço roda nos
 
 | Endereço | O que mostra |
 |---|---|
-| `/#/` | Visão geral: totais, resultados, tokens, duração e destino dos achados num período (7, 30 ou 90 dias) |
+| `/#/` | Visão geral: totais, resultados, tokens, duração e destino dos achados num período (7, 14, 30, 90 ou 365 dias) |
 | `/#/revisoes` | Lista com filtros por repositório, PR, resultado e período, e "Carregar mais" |
 | `/#/revisoes/42` | Detalhe: cabeçalho, orçamento usado, linha do tempo do raciocínio e achados |
 
@@ -49,6 +49,8 @@ vai para a imagem final. O resultado também entra no wheel.
 ## Limites conhecidos
 
 - O período das métricas usa dias do calendário em UTC.
+- Só entram nos números as revisões ainda guardadas (veja a retenção em [api.md](api.md)); dias
+  anteriores à mais antiga aparecem zerados.
 - Com mais de 50 mil revisões no período, os totais são marcados como parciais (`capped`).
 - Os blocos recolhíveis usam `<details>` nativo; o tema claro e Safari/Firefox ainda não foram
   verificados em navegador real.

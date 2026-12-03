@@ -220,7 +220,7 @@ def test_the_operation_guide_covers_the_api_release_the_status_and_the_emergency
         "Publicar a API de leitura do trace",
         "/api/status",
         "FAREJADOR_TRACE_ENABLED",
-        "FAREJADOR_TRACE_RETENTION_DAYS",
+        "FAREJADOR_TRACE_MAX_RUNS",
         "trace maintenance",
         "trace_unavailable",
     ):

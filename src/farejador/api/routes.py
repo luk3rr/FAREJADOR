@@ -152,7 +152,7 @@ class ReviewDetail(ReviewSummary):
 class StatusOut(_Out):
     status: str
     trace_available: bool
-    retention_days: int
+    max_runs: int
     reviews: int
     app_version: str
     started_at: datetime
@@ -230,7 +230,7 @@ def _error(status: int, error: str, **extra: Any) -> JSONResponse:
 def create_api(
     trace_path: Path | str,
     *,
-    retention_days: int = 30,
+    max_runs: int = 100,
     app_version: str = "dev",
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> FastAPI:
@@ -380,7 +380,7 @@ def create_api(
         return {
             "status": "ok",
             "trace_available": True,
-            "retention_days": retention_days,
+            "max_runs": max_runs,
             "reviews": count,
             "app_version": app_version,
             "started_at": started_at,

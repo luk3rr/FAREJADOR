@@ -419,13 +419,17 @@ class TraceStore:
             )
             return cursor.rowcount
 
-    def delete_runs_before(self, cutoff: datetime, limit: int) -> int:
-        """Delete up to ``limit`` runs older than ``cutoff``; the children go with them."""
+    def delete_excess_runs(self, keep: int, limit: int) -> int:
+        """Delete up to ``limit`` runs beyond the ``keep`` newest; the children go with them.
+
+        A run still ``running`` is never deleted, so its writer does not lose the row.
+        """
         with self._lock:
             cursor = self._db().execute(
-                "DELETE FROM trace_run WHERE id IN"
-                " (SELECT id FROM trace_run WHERE started_at < ? ORDER BY id LIMIT ?)",
-                (format_time(cutoff), limit),
+                "DELETE FROM trace_run WHERE id IN (SELECT id FROM"
+                " (SELECT id, outcome FROM trace_run ORDER BY id DESC LIMIT -1 OFFSET ?)"
+                " WHERE outcome != ? ORDER BY id LIMIT ?)",
+                (keep, RunOutcome.RUNNING.value, limit),
             )
             return cursor.rowcount
 

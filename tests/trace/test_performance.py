@@ -6,13 +6,12 @@
 
 import sys
 import time
-from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from tests.trace.helpers import Clock, begin, make_store, one_step
+from tests.trace.helpers import begin, finish, make_store, one_step
 
-from farejador.trace.retention import BATCH_SIZE, purge_expired
+from farejador.trace.retention import BATCH_SIZE, purge_excess
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "linux", reason="the time budgets are measured on the Linux server"
@@ -30,29 +29,25 @@ def test_writing_a_step_takes_well_under_20_ms_on_average(tmp_path: Path) -> Non
 
 
 def test_no_purge_batch_holds_the_database_for_100_ms(tmp_path: Path) -> None:
-    clock = Clock()
-    store = make_store(tmp_path, clock)
+    store = make_store(tmp_path)
     for number in range(2000):
         run_id = begin(store, key=f"k{number}", pr=number + 1)
         one_step(store, run_id)
-    clock.advance(days=40)
-    cutoff = clock() - timedelta(days=30)
+        finish(store, run_id)
 
     slowest = 0.0
     while store.count_runs():
         started = time.perf_counter()
-        store.delete_runs_before(cutoff, BATCH_SIZE)
+        store.delete_excess_runs(0, BATCH_SIZE)
         slowest = max(slowest, time.perf_counter() - started)
     assert slowest < 0.1, f"slowest batch took {slowest * 1000:.0f} ms"
 
 
 def test_the_public_purge_deletes_everything_it_should(tmp_path: Path) -> None:
-    clock = Clock()
-    store = make_store(tmp_path, clock)
+    store = make_store(tmp_path)
     for number in range(1200):
-        begin(store, key=f"k{number}", pr=number + 1)
-    clock.advance(days=40)
-    assert purge_expired(store, 30, batch_size=500) == 1200
+        finish(store, begin(store, key=f"k{number}", pr=number + 1))
+    assert purge_excess(store, 100, batch_size=500) == 1100
 
 
 def test_the_production_batch_size_leaves_a_wide_margin_under_the_100_ms_limit() -> None:

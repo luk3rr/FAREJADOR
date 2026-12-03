@@ -62,7 +62,7 @@ export function isStatusOut(value: unknown): value is StatusOut {
     isObject(value) &&
     typeof value["status"] === "string" &&
     typeof value["trace_available"] === "boolean" &&
-    typeof value["retention_days"] === "number" &&
+    typeof value["max_runs"] === "number" &&
     typeof value["reviews"] === "number" &&
     typeof value["app_version"] === "string" &&
     typeof value["started_at"] === "string"

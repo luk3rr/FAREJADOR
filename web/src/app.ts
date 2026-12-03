@@ -55,7 +55,7 @@ export function statusFooter(status: Loadable<StatusOut>): VElement {
     "div",
     { class: "foot", role: "status" },
     h("span", {}, h("i", { class: data.trace_available ? "dot" : "dot bad" }), data.trace_available ? "Trace disponível" : "Trace indisponível"),
-    h("span", {}, `Retenção: ${data.retention_days} dias`),
+    h("span", {}, `Retenção: últimas ${data.max_runs.toLocaleString("pt-BR")} revisões`),
     h("span", {}, "Somente repositórios públicos"),
     h("span", {}, `${data.reviews.toLocaleString("pt-BR")} revisões públicas`),
     h("span", {}, `Versão ${data.app_version}`),
@@ -92,7 +92,7 @@ export function content(state: AppState): VElement {
     case "notfound":
       return h("main", { class: "content" }, notFoundView());
     case "overview":
-      return overviewView(state.overview, state.status.kind === "ok" ? state.status.data.retention_days : null);
+      return overviewView(state.overview);
     case "list":
       return listView({ filters: route.filters, warnings: [...route.warnings, ...state.list.warnings], result: state.list.result, now: state.list.now });
     case "detail":

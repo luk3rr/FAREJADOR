@@ -134,7 +134,7 @@ export interface StatsTotals {
 export interface StatusOut {
   readonly status: string;
   readonly trace_available: boolean;
-  readonly retention_days: number;
+  readonly max_runs: number;
   readonly reviews: number;
   readonly app_version: string;
   readonly started_at: string;

@@ -48,7 +48,7 @@ GOOD = {
     "POST https://hooks.luk3rr.com/webhook": "403",
     "POST https://hooks.luk3rr.com/anything": "403",
     "GET https://farejador.luk3rr.com/api/status": (
-        '200 {"status":"ok","trace_available":true,"retention_days":30,"reviews":3}'
+        '200 {"status":"ok","trace_available":true,"max_runs":100,"reviews":3}'
     ),
     "GET https://farejador.luk3rr.com/api/reviews?limit=1": '200 {"items":[],"next_cursor":null}',
     "GET https://farejador.luk3rr.com/api/reviews/999999999": '404 {"error":"not_found"}',

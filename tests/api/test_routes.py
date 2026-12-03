@@ -173,10 +173,10 @@ async def test_the_detail_has_steps_tools_findings_budgets_and_the_error(tmp_pat
 
 async def test_the_status_counts_only_public_runs(tmp_path: Path) -> None:
     seeded = seed(tmp_path)
-    async with api_client(seeded.path, retention_days=45) as client:
+    async with api_client(seeded.path, max_runs=45) as client:
         body = (await client.get("/status")).json()
     assert body["status"] == "ok" and body["trace_available"] is True
-    assert (body["retention_days"], body["reviews"]) == (45, 3)
+    assert (body["max_runs"], body["reviews"]) == (45, 3)
 
 
 @pytest.mark.parametrize("path", ["/reviews", "/reviews/1", "/status"])

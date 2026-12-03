@@ -17,7 +17,7 @@ import type { FakeElement } from "./fake-dom.js";
 const STATUS: StatusOut = {
   status: "ok",
   trace_available: true,
-  retention_days: 30,
+  max_runs: 100,
   reviews: 1280,
   app_version: "0.3.1",
   started_at: "2026-11-21T00:45:12Z",
@@ -38,7 +38,7 @@ function state(overrides: Partial<AppState> = {}): AppState {
 test("with the trace available the sidebar shows state, retention, scope and the count", () => {
   const text = textOf(view(state()));
   assert.match(text, /Trace disponível/);
-  assert.match(text, /Retenção: 30 dias/);
+  assert.match(text, /Retenção: últimas 100 revisões/);
   assert.match(text, /Somente repositórios públicos/);
   assert.match(text, /1\.280 revisões públicas/);
 });
@@ -119,12 +119,6 @@ test("the overview route shows the overview screen with the state it was given",
   assert.match(textOf(tree), /Visão geral/);
   assert.match(textOf(tree), /Últimos 14 dias/);
   assert.match(textOf(tree), /Calculando os números/);
-});
-
-test("the period options come from the retention reported by the API", () => {
-  const short = view(state({ status: { kind: "ok", data: { ...STATUS, retention_days: 14 } } }));
-  const buttons = findAll(short, (e) => e.attrs["data-action"] === "set-period").map((b) => b.attrs["data-value"]);
-  assert.deepEqual(buttons, ["7", "14"]);
 });
 
 test("the detail route shows the detail screen with the state it was given", () => {
